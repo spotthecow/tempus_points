@@ -1,5 +1,5 @@
 "use server";
-import { and, asc, count, desc, eq, ilike, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { maps, records, users } from "@/db/schema";
 
@@ -26,13 +26,15 @@ export async function getUser(id: number) {
   return user[0] ?? null;
 }
 
-export async function getUserRecords(userId: number, classId: number) {
-  const userRecords = await db
+export const getUserRecords = async (userId: number, classId: number) => {
+  const tierCol = classId === 3 ? maps.tierSoldier : maps.tierDemoman;
+  const ratingCol = classId === 3 ? maps.ratingSoldier : maps.ratingDemoman;
+  return db
     .select({
       id: maps.id,
       name: maps.name,
-      tier: classId === 3 ? maps.tierSoldier : maps.tierDemoman,
-      rating: classId === 3 ? maps.ratingSoldier : maps.ratingDemoman,
+      tier: tierCol,
+      rating: ratingCol,
       cleared: sql<boolean>`${records.id} is not null`.as("cleared"),
     })
     .from(maps)
@@ -44,7 +46,6 @@ export async function getUserRecords(userId: number, classId: number) {
         eq(records.class, classId),
       ),
     )
-    .orderBy(asc(classId === 3 ? maps.tierSoldier : maps.tierDemoman));
-
-  return userRecords;
-}
+    .where(gt(tierCol, 0))
+    .orderBy(asc(tierCol));
+};
