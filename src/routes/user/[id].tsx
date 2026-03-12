@@ -10,12 +10,12 @@ export default function UserPage() {
   return (
     <Show when={user()} fallback={<p>User not found</p>}>
       {(u) => (
-        <main class="w-xl">
-          <h1>{u().name}</h1>
+        <main class="max-w-lg mx-auto">
+          <h1 class="text-lg text-center">{u().name}</h1>
           <ul>
             <For each={userRecords()} fallback={<div>no records found</div>}>
               {(item, _index) => (
-                <li>
+                <li class="text-center">
                   map: {item.name} tier: {item.tier} rating: {item.rating}{" "}
                   cleared: {item.cleared ? "yes" : "no"}
                 </li>

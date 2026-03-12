@@ -1,5 +1,5 @@
 "use server";
-import { and, asc, eq, ilike, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { maps, records, users } from "@/db/schema";
 
@@ -7,9 +7,17 @@ export async function searchUsersByName(query: string) {
   query = query.trim();
   if (!query) return [];
   return db
-    .select()
+    .select({
+      id: users.id,
+      name: users.name,
+      steamid: users.steamid,
+      completions: count(records.id).as("completions"),
+    })
     .from(users)
+    .leftJoin(records, eq(records.userId, users.id))
     .where(ilike(users.name, `%${query}%`))
+    .groupBy(users.id)
+    .orderBy(desc(count(records.id)))
     .limit(20);
 }
 
